@@ -64,6 +64,11 @@ const agentCapabilities = new Map();
 
 const DEFAULT_MODEL_OPTION = { id: 'default', label: 'Default (CLI config)' };
 
+function envFlag(name) {
+  const value = process.env[name];
+  return value === '1' || value === 'true' || value === 'yes';
+}
+
 // Parse one-id-per-line stdout from `<cli> models` and prepend the synthetic
 // default option. Used by opencode / cursor-agent.
 function parseLineSeparatedModels(stdout) {
@@ -164,6 +169,9 @@ export const AGENT_DEFS = [
     // `spawn ENAMETOOLONG` while keeping Codex on its structured JSON stream.
     buildArgs: (_prompt, _imagePaths, _extra, options = {}, runtimeContext = {}) => {
       const args = ['exec', '--json', '--skip-git-repo-check', '--full-auto'];
+      if (envFlag('OD_CODEX_DISABLE_PLUGINS')) {
+        args.push('--disable', 'plugins');
+      }
       if (runtimeContext.cwd) {
         args.push('-C', runtimeContext.cwd);
       }

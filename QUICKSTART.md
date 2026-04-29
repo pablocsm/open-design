@@ -40,6 +40,20 @@ For the daemon-only production mode, the daemon serves the static Next.js export
 
 During local development, `next.config.ts` rewrites `/api/*`, `/artifacts/*`, and `/frames/*` to the daemon port so the App Router app can talk to the sibling Express process without CORS setup.
 
+### Optional Codex token trimming
+
+If your Codex CLI has global plugins enabled, those plugin instructions and
+tools may be loaded into every Open Design agent run even when the active
+skill/design-system prompt already contains everything needed. To run Codex
+without plugins inside Open Design, set:
+
+```bash
+OD_CODEX_DISABLE_PLUGINS=1 pnpm dev:all
+```
+
+This only changes the Codex process spawned by the Open Design daemon. It does
+not modify your normal Codex CLI configuration.
+
 ## Two execution modes
 
 | Mode | Picker value | How a request flows |
@@ -116,6 +130,7 @@ open-design/
 - **"no agents found on PATH"** — install one of: `claude`, `codex`, `gemini`, `opencode`, `cursor-agent`, `qwen`, `copilot`. Or switch to "Anthropic API · BYOK" in the top bar and paste a key in **Settings**.
 - **daemon 500 on /api/chat** — check the daemon terminal for the stderr tail; usually the CLI rejected its args. Different CLIs take different argv shapes; see `daemon/agents.js` `buildArgs` if you need to tweak.
 - **artifact never renders** — the model produced text without wrapping in `<artifact>`. Confirm the system prompt is going through (check daemon log) and consider switching to a more capable model or a stricter skill.
+- **Codex uses too many tokens before answering** — if Codex global plugins are not needed for Open Design generations, start with `OD_CODEX_DISABLE_PLUGINS=1 pnpm dev:all`.
 
 ## Mapping back to the vision
 
